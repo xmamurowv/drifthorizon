@@ -1,0 +1,12 @@
+{
+  "name": "drifthorizon",
+  "version": "2.0.1",
+  "scripts": {
+    "start": "node server.js",
+    "parol": "node parol.js"
+  },
+  "dependencies": {
+    "express": "^4.21.0",
+    "ws": "^8.18.0"
+  }
+}

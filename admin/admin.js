@@ -1,0 +1,29 @@
+const $ = i => document.getElementById(i); let users = [], setup = false, noteT = 0;
+const note = (t, ms = 5000) => { clearTimeout(noteT); $('note').textContent = t; if (ms) noteT = setTimeout(() => { $('note').textContent = ''; }, ms); };
+async function api(p, body) {
+  let r; try { r = await fetch('/api/admin/' + p, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}); } catch (e) { throw Error('Server javob bermadi'); }
+  const j = await r.json().catch(() => ({})); if (!r.ok) { if (r.status == 401 && p != 'login') start(); throw Error(j.e || (r.status == 404 ? 'Server eski: uni qayta yoqing (Ctrl+C, keyin npm start)' : 'Xato: ' + r.status)); } return j;
+}
+async function start() {
+  let s; try { s = await api('state'); } catch (e) { note(e.message, 0); return; } setup = s.setup; $('login').hidden = s.in; $('app').hidden = $('out').hidden = $('chg').hidden = !s.in; $('pf').hidden = true; if (s.in) return load();
+  $('lt').textContent = setup ? 'Admin parolini qo’ying' : 'Kirish'; $('lb').textContent = setup ? 'Parolni saqlash' : 'Kirish'; $('pw2').hidden = $('l2').hidden = !setup; $('pw').autocomplete = setup ? 'new-password' : 'current-password'; $('pw').value = $('pw2').value = '';
+  $('le').textContent = ''; $('lh').textContent = !setup ? '' : s.local ? 'Kamida 4 belgi. Uzunroq parolni topish qiyinroq.' : 'Parolni faqat server turgan qurilmada qo’yish mumkin: u yerda http://localhost:PORT/admin/ ni oching.'; $('lb').disabled = setup && !s.local;
+}
+$('login').onsubmit = async e => { e.preventDefault(); $('le').textContent = ''; const pass = $('pw').value; if (setup && pass != $('pw2').value) { $('le').textContent = 'Parollar bir xil emas'; return; } const b = $('lb'), t = b.textContent; b.disabled = true; b.textContent = 'Kuting…'; try { await api(setup ? 'setup' : 'login', { pass }); $('pw').value = $('pw2').value = ''; await start(); } catch (x) { b.disabled = false; b.textContent = t; if (setup) await start(); $('le').textContent = x.message + (setup ? '' : /allaqachon/.test(x.message) ? '. O’sha parol bilan kiring.' : ''); } };
+// sahifa ochiq turganda parol boshqa joyda qo'yilgan bo'lsa, forma o'zi yangilanadi
+setInterval(async () => { if ($('login').hidden || !setup || document.hidden) return; try { if (!(await api('state')).setup) start(); } catch (e) {} }, 3000);
+$('chg').onclick = () => { $('pf').hidden = !$('pf').hidden; $('pf').reset(); $('pe').textContent = ''; if (!$('pf').hidden) $('po').focus(); };
+$('pf').onsubmit = async e => { e.preventDefault(); $('pe').textContent = ''; if ($('pn').value != $('pn2').value) { $('pe').textContent = 'Yangi parollar bir xil emas'; return; } try { await api('pass', { old: $('po').value, pass: $('pn').value }); $('pf').reset(); $('pf').hidden = true; note('Parol almashtirildi'); } catch (x) { $('pe').textContent = x.message; } };
+$('out').onclick = async () => { await api('logout', {}).catch(() => {}); start(); };
+async function load() { if ($('app').hidden) return; try { users = await api('users'); draw(); } catch (e) { note(e.message); } }
+const ago = t => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'hozirgina' : m < 60 ? m + ' daqiqa oldin' : m < 1440 ? Math.round(m / 60) + ' soat oldin' : new Date(t).toLocaleDateString('ru'); };
+function draw() {
+  const f = $('find').value.trim().toLowerCase(), tb = $('tb'), l = users.filter(u => u.name.toLowerCase().includes(f)).sort((a, b) => b.on - a.on || b.seen - a.seen); if (tb.contains(document.activeElement)) return; $('cnt').textContent = users.length; tb.textContent = '';
+  for (const u of l) { const r = tb.insertRow(), c = t => { const d = r.insertCell(); if (t != null) d.textContent = t; return d; }; c(u.name); const s = c(u.on ? 'Onlayn' + (u.room ? ' · xona ' + u.room : '') : ago(u.seen)); if (u.on) s.className = 'on'; c(u.inf ? '∞' : u.coins.toLocaleString('ru')); c(u.best.toLocaleString('ru'));
+    for (const [k, t] of [['inf', 'Cheksiz tanga'], ['uncle', 'Tog’am uchun free']]) { const b = document.createElement('button'); b.className = 'sw' + (u[k] ? ' y' : ''); b.textContent = u[k] ? 'Yoqiq' : 'O’chiq'; b.setAttribute('aria-pressed', u[k]); b.setAttribute('aria-label', u.name + ': ' + t); b.onclick = async () => { b.blur(); try { await api('flag', { id: u.id, k, v: !u[k] }); note(u.name + ': ' + t + (u[k] ? ' o’chirildi' : ' yoqildi')); load(); } catch (e) { note(e.message); } }; c().append(b); }
+    const m = document.createElement('button'), k = document.createElement('button'); m.textContent = 'Pochta'; m.onclick = () => { m.blur(); $('to').value = u.id; $('msg').focus(); }; k.textContent = 'Kirish kodi'; k.onclick = async () => { k.blur(); try { const j = await api('code', { id: u.id }); note(u.name + ' uchun kod: ' + j.code + ' (1 marta, 24 soat ishlaydi)', 0); } catch (e) { note(e.message); } }; c().append(m, ' ', k); }
+  $('none').hidden = !!l.length; $('none').textContent = users.length ? 'Bunday username yo’q.' : 'Hali hech kim username tanlamagan.'; const to = $('to'); if (document.activeElement != to) { const v = to.value; to.textContent = ''; for (const u of users) to.append(new Option(u.name, u.id)); to.append(new Option('Hammaga', '*')); if (v && [...to.options].some(o => o.value == v)) to.value = v; }
+}
+$('find').oninput = draw; $('cur').onchange = () => { $('amt').hidden = $('al').hidden = $('cur').value == 'uncle'; };
+$('mf').onsubmit = async e => { e.preventDefault(); const all = $('to').value == '*'; if (all && !confirm('Hamma ' + users.length + ' o’yinchiga yuborilsinmi?')) return; try { const j = await api('mail', { id: $('to').value, cur: $('cur').value, coins: +$('amt').value, text: $('msg').value }); $('msg').value = ''; note('Yuborildi: ' + j.n + ' o’yinchi'); load(); } catch (x) { note(x.message); } };
+start(); setInterval(() => { if (!document.hidden) load(); }, 5000);

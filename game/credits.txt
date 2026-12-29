@@ -1,0 +1,66 @@
+DriftHorizon: 3D modellar mualliflari (o'yin uchun yengillashtirilgan)
+
+Race Car 01
+  Muallif: toddeppe (https://sketchfab.com/toddeppe)
+  Litsenziya: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+  https://sketchfab.com/3d-models/race-car-01-7243b4952d4341ff96d2c5a9ff431238
+
+Mercedes-AMG GT3 Red Bull Racing
+  Muallif: VTX (https://sketchfab.com/VTX_car)
+  Litsenziya: CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)
+  https://sketchfab.com/3d-models/mercedes-amg-gt3-red-bull-racing-035f061cb6624effbc483d5f9b5ecaba
+
+Lamborghini Aventador
+  Muallif: Outlaw Games™ (https://sketchfab.com/Outlaw_Games)
+  Litsenziya: CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/)
+  https://sketchfab.com/3d-models/lamborghini-aventador-e328d9f5dcfd48bdbe8c73324b52ece3
+
+BMW M4csl
+  Muallif: Mpgs Studios (https://sketchfab.com/mpgs.studio)
+  Litsenziya: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+  https://sketchfab.com/3d-models/bmw-m4csl-b53782a00cc240a191d5d7d005af1423
+
+2024 Porsche 992 GT3 R
+  Muallif: Dave Love SketchFab (https://sketchfab.com/Tyler_Dave)
+  Litsenziya: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+  https://sketchfab.com/3d-models/2024-porsche-992-gt3-r-b76c9b2ae2d548c3869426eac4ab8a19
+
+1994 Toyota Supra MK IV Bomex Fast & Furious
+  Muallif: Ddiaz Design (https://sketchfab.com/ddiaz-design)
+  Litsenziya: CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)
+  https://sketchfab.com/3d-models/1994-toyota-supra-mk-iv-bomex-fast-furious-126c185845724e0eadb35229677ba44b
+
+2019 Toyota GR Supra Drift by HKS
+  Muallif: SIU Car Garage (https://sketchfab.com/Game_mode)
+  Litsenziya: CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/)
+  https://sketchfab.com/3d-models/2019-toyota-gr-supra-drift-by-hks-121f2bc836244f2cb107c15a68d01c54
+
+1998 Toyota Supra Turbo Targa (A80) "Drift Club"
+  Muallif: SIU Car Garage (https://sketchfab.com/Game_mode)
+  Litsenziya: CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/)
+  https://sketchfab.com/3d-models/1998-toyota-supra-turbo-targa-a80-drift-club-df494ddb69cd4e1bbcf6540053024df2
+
+2006 APR Lancer Evolution IX GSR Tokyo Drift
+  Muallif: Ddiaz Design (https://sketchfab.com/ddiaz-design)
+  Litsenziya: CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)
+  https://sketchfab.com/3d-models/2006-apr-lancer-evolution-ix-gsr-tokyo-drift-713616f2f4844e67a160f79372d2ef87
+
+Nissan GTS14 Drift
+  Muallif: VTDAT23 (https://sketchfab.com/VTDAT23)
+  Litsenziya: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+  https://sketchfab.com/3d-models/nissan-gts14-drift-0875adba1a2444ef8699037c4dc6de09
+
+GTR-r34
+  Muallif: ARjun.JS (https://sketchfab.com/ARjun.JS)
+  Litsenziya: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+  https://sketchfab.com/3d-models/gtr-r34-f040d64eefbb41fc9766aef2fd1f0f0a
+
+City infrastructure Map 3
+  Muallif: PropShop™ (https://sketchfab.com/syedabbas0815)
+  Litsenziya: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+  https://sketchfab.com/3d-models/city-infrastructure-map-3-1c6262eb26b94ec0b7565211268fb577
+
+Drift Tracks
+  Muallif: The-Third-Dimension (https://sketchfab.com/muneeb.changezi1)
+  Litsenziya: CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+  https://sketchfab.com/3d-models/drift-tracks-90a78772873b462aab3ed5fc5fc0c65e
