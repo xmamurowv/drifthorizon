@@ -92,7 +92,7 @@ const ready=window.claude?claude.use('room').catch(()=>null):Promise.resolve(nul
 const clean=t=>String(t||'').replace(/[^a-z0-9]/g,'').slice(0,12),nm=t=>String(t||'').slice(0,14)||'O’yinchi';
 try{$('nick').value=localStorage.getItem('nick')||''}catch(e){}
 let lobby=null,join=0,retry=0;
-ready.then(r=>{lobby=r;if(!r){if(window.claude)$('rooms').textContent='Multiplayer bu ko’rinishda ishlamaydi. Akkauntga kirib, sahifani oching.';else if(!location.protocol.startsWith('http'))$('rooms').textContent='Multiplayer uchun serverni ishga tushiring: npm start';return}
+ready.then(r=>{lobby=r;if(!r){if(window.claude)$('rooms').textContent='Multiplayer bu ko’rinishda ishlamaydi. Akkauntga kirib, sahifani oching.';else if(!APP&&!location.protocol.startsWith('http'))$('rooms').textContent='Multiplayer uchun serverni ishga tushiring: npm start';return}
 r.onPeers(ch=>{const m=new Map();for(const p of ch.peers){const d=p.presence||{},id=clean(d.g);if(p.sameTab||!id)continue;const x=m.get(id)||{n:0,l:LV[d.l]?d.l:0,who:nm(d.n)};x.n++;m.set(id,x)}
 const box=$('rooms');box.textContent=m.size?'':'Hozircha yo’q. Xona yaratish ni bosing.';
 for(const[id,x]of m){const b=document.createElement('button');b.className='b';b.textContent=x.who+' · '+LV[x.l].n+' · '+x.n+' kishi';b.onclick=async()=>{$('rid').value=id;if(built[0]){await setLevel(x.l);$('go').click()}};box.appendChild(b)}},()=>{$('rooms').textContent='Xonalar ro’yxati ulanmadi.'})});

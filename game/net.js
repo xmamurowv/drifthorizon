@@ -24,7 +24,7 @@ function appBack() { if (!$('p').hidden) { closeSet(); return 1; } if ($('st').h
 // Ochiq xonalar: o'z serverimiz va Wi-Fi dagi boshqa serverlar
 let lanSeen = '';
 async function lanTick() {
-  if (window.claude || !location.protocol.startsWith('http')) return;
+  if (window.claude || !APP && !location.protocol.startsWith('http')) return;
   if (!$('st').hidden && !document.hidden) {
     let list = null; try { const r = await fetch('lan' + (APP ? '?h=' + encodeURIComponent($('ip').value.trim()) : ''), { cache: 'no-store' }); if (r.ok) list = await r.json(); if (APP) { const s = (r.headers.get('X-Servers') || '').split(',')[0]; if (s && !$('ip').value && document.activeElement != $('ip')) $('ip').value = s; } } catch (e) {}
     const key = JSON.stringify(list);

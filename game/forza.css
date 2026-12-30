@@ -3,7 +3,7 @@
 #st,#p,#rq,.dlg,#pt,#les,#bar{font-family:var(--f)}
 #st *,#p *,#rq,#rq *,.glass,#les,#les *,.dlg *,#t button,#rb,#sb,#mp{border-radius:0!important;backdrop-filter:none!important}
 #hd h1 span{color:#ff2d78}#cl{background:#e4382a}#hd .cr{background:#fff}
-#mb{position:relative;width:auto;height:28px;margin:0;padding:0 12px;border:0;background:var(--n);color:#fff;font:700 13px var(--f);cursor:pointer}#mb:hover{background:#222}#mbn{position:absolute;right:-7px;top:-8px;min-width:18px;height:18px;line-height:18px;background:var(--p);font-style:normal;font-size:12px}
+#mb,#ad{position:relative;width:auto;height:28px;margin:0;padding:0 12px;border:0;background:var(--n);color:#fff;font:700 13px var(--f);cursor:pointer}#mb:hover,#ad:hover{background:#222}#mbn{position:absolute;right:-7px;top:-8px;min-width:18px;height:18px;line-height:18px;background:var(--p);font-style:normal;font-size:12px}
 #st nav{gap:2px!important;padding:0!important;background:none!important}#st nav .b{background:var(--t)!important;font-weight:700;height:42px!important}#st nav .b:hover:not(.sel){background:#3d2058!important}#st nav .b.sel{background:var(--y)!important;color:var(--n)!important}
 #ft #go{background:var(--y)!important;color:var(--n)!important;font-weight:900}#ft #go:hover{background:#ff3d8b!important}#ft kbd{background:var(--n);border:1px solid #fff9}#mp{background:var(--n)}#mp button{background:#ffffff26}
 #st section.glass,#gs{background:var(--t)!important;border:0}#st .lv.b.sel{outline-color:var(--y)}#st section .b:not(.lv){background:#fff;color:var(--n)}#st section .b:not(.lv):hover{background:var(--n);color:#fff;box-shadow:0 0 0 3px var(--y)}#st section .b:disabled{opacity:.6}#st input[type=text]{background:#fff;color:var(--n)}#st #nick{background:#d5dfe1}
@@ -25,8 +25,8 @@ body:has(#p:not([hidden]))::after{background:#12082ea6}
 :is(#st,#p,.dlg) :focus-visible{outline:3px solid var(--y);outline-offset:1px}
 @media(pointer:coarse),(max-width:820px){#gg.glass{right:auto;left:50%;bottom:calc(6px + env(safe-area-inset-bottom,0px));transform:translateX(-50%)}#gg #gc{width:clamp(120px,36vmin,160px)!important;height:auto!important}#tel{display:none}#m{left:12px}}
 @media(max-width:520px) and (orientation:portrait) and (pointer:coarse){#gg.glass{bottom:calc(158px + env(safe-area-inset-bottom,0px))}}
-@media(max-height:480px){.rw{min-height:34px}#p .sk{height:29px}#p .sk.on::after{line-height:29px}.dlg h2{padding:6px 18px;margin-bottom:8px;font-size:16px}.dlg p{margin-bottom:6px;font-size:13px}#hd{gap:8px}#mb{height:22px}}
-@media(max-width:520px){#p .sk{height:30px}#p .sk.on::after{display:none}#hd{gap:7px;font-size:13px}#hd h1{font-size:17px!important;margin-right:4px!important}#crn{max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mb{padding:0 8px;font-size:11px}}
+@media(max-height:480px){.rw{min-height:34px}#p .sk{height:29px}#p .sk.on::after{line-height:29px}.dlg h2{padding:6px 18px;margin-bottom:8px;font-size:16px}.dlg p{margin-bottom:6px;font-size:13px}#hd{gap:8px}#mb,#ad{height:22px}}
+@media(max-width:520px){#p .sk{height:30px}#p .sk.on::after{display:none}#hd{gap:7px;font-size:13px}#hd h1{font-size:17px!important;margin-right:4px!important}#crn{max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#mb,#ad{padding:0 8px;font-size:11px}}
 #p .sk.on{display:flex;align-items:center;justify-content:space-between}#p .sk.on::after{float:none!important;line-height:1!important}.rw.on small{color:#fff;opacity:.8}
 
 .rw .tx{width:150px;height:30px;box-sizing:border-box;border:0;padding:0 8px;background:#e3e8ea;color:var(--n);font:700 15px var(--f);text-align:center}.rw.on .tx{background:#fff}.rw .tx:focus{outline:3px solid var(--p)}
@@ -59,3 +59,5 @@ body.foto .hud{display:none!important}
 @media(max-width:520px){#sty{max-height:148px;overflow:hidden auto}#gs{flex:none!important;height:auto!important}}
 @media(max-height:480px){#sty{scrollbar-width:none}#ft>span{display:none}}
 @media(max-height:480px) and (pointer:fine){#m{width:120px!important}#rb{top:38%}#gb{top:calc(38% + 42px)}}
+#ad[hidden]{display:none}
+@media(max-width:520px){#hd.adm #crn,#hd.adm #cl,#hd.adm #pi{display:none}}

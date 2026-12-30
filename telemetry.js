@@ -15,7 +15,7 @@ function packet(v) {
   const b = Buffer.alloc(SIZE);
   F.forEach(([at, t], i) => { let x = Number.isFinite(v[i]) ? v[i] : 0; if (t != 'f') x = Math.max(LIM[t][0], Math.min(LIM[t][1], Math.round(x))); else if (Math.abs(x) > 1e9) x = 0; b[PUT[t]](x, at); }); return b;
 }
-const okOrigin = q => { const o = q.headers.origin; if (!o || o == APP) return true; try { const u = new URL(o); return u.host == q.headers.host && (u.hostname == 'localhost' || net.isIP(u.hostname.replace(/[[\]]/g, '')) > 0); } catch { return false; } };
+const okOrigin = q => { const o = q.headers.origin; if (!o || o == APP || o == 'dh://appassets.androidplatform.net') return true; try { const u = new URL(o); return u.host == q.headers.host && (u.hostname == 'localhost' || net.isIP(u.hostname.replace(/[[\]]/g, '')) > 0); } catch { return false; } };
 let sock = null;
 // xabar: {tel:{ip,port}} sozlash, {tel:0} to'xtatish, {tel:[sonlar]} ma'lumot
 function message(ws, req, t, reply) {

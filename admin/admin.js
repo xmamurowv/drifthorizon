@@ -5,7 +5,7 @@ async function api(p, body) {
   const j = await r.json().catch(() => ({})); if (!r.ok) { if (r.status == 401 && p != 'login') start(); throw Error(j.e || (r.status == 404 ? 'Server eski: uni qayta yoqing (Ctrl+C, keyin npm start)' : 'Xato: ' + r.status)); } return j;
 }
 async function start() {
-  let s; try { s = await api('state'); } catch (e) { note(e.message, 0); return; } setup = s.setup; $('login').hidden = s.in; $('app').hidden = $('out').hidden = $('chg').hidden = !s.in; $('pf').hidden = true; if (s.in) return load();
+  let s; try { s = await api('state'); } catch (e) { note(e.message, 0); return; } setup = s.setup; $('login').hidden = s.in; $('app').hidden = $('out').hidden = !s.in; $('chg').hidden = !s.in || s.fixed; $('pf').hidden = true; if (s.in) return load();
   $('lt').textContent = setup ? 'Admin parolini qo’ying' : 'Kirish'; $('lb').textContent = setup ? 'Parolni saqlash' : 'Kirish'; $('pw2').hidden = $('l2').hidden = !setup; $('pw').autocomplete = setup ? 'new-password' : 'current-password'; $('pw').value = $('pw2').value = '';
   $('le').textContent = ''; $('lh').textContent = !setup ? '' : s.local ? 'Kamida 4 belgi. Uzunroq parolni topish qiyinroq.' : 'Parolni faqat server turgan qurilmada qo’yish mumkin: u yerda http://localhost:PORT/admin/ ni oching.'; $('lb').disabled = setup && !s.local;
 }

@@ -1,0 +1,84 @@
+name: Ilovalar (exe, deb, dmg, ipa)
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+concurrency:
+  group: ilovalar-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  kompyuter:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { fayl: exe, os: windows-latest }
+          - { fayl: deb, os: ubuntu-latest }
+          - { fayl: dmg, os: macos-latest }
+    name: driftHorizon.${{ matrix.fayl }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults: { run: { shell: bash } }
+    env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 24 }
+      - run: npm ci --omit=dev --no-fund
+      - run: npm ci --no-fund
+        working-directory: desktop
+      - run: npm run ${{ matrix.fayl }}
+        working-directory: desktop
+      - name: O'rnatib, ochib ko'rish
+        run: |
+          case ${{ matrix.fayl }} in
+            exe) powershell -Command "Start-Process -Wait -FilePath desktop/dist/driftHorizon.exe -ArgumentList '/S'"
+                 A=$(find "$(cygpath "$LOCALAPPDATA")/Programs" "/c/Program Files" -iname 'DriftHorizon.exe' 2>/dev/null | head -1); echo "$A"; "$A" > app.log 2>&1 & ;;
+            deb) sudo apt-get update -q; sudo apt-get install -y -q xvfb ./desktop/dist/driftHorizon.deb; xvfb-run -a drifthorizon --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader > app.log 2>&1 & ;;
+            dmg) hdiutil attach -nobrowse -mountpoint /tmp/dh desktop/dist/driftHorizon.dmg; cp -R /tmp/dh/DriftHorizon.app /tmp/; codesign --verify --deep /tmp/DriftHorizon.app; /tmp/DriftHorizon.app/Contents/MacOS/DriftHorizon > app.log 2>&1 & ;;
+          esac
+          for i in $(seq 1 60); do curl -sf http://localhost:3000/api/u/hello && break; sleep 1; done; cat app.log
+          for u in / /main.js /bomex.js /admin/; do curl -sf -o /dev/null -w "%{http_code} $u\n" http://localhost:3000$u; done
+      - uses: actions/upload-artifact@v7
+        with: { name: 'driftHorizon.${{ matrix.fayl }}', path: 'desktop/dist/driftHorizon.${{ matrix.fayl }}', if-no-files-found: error, compression-level: 0 }
+
+  iphone:
+    name: driftHorizon.ipa
+    runs-on: macos-latest
+    timeout-minutes: 40
+    defaults: { run: { working-directory: ios } }
+    steps:
+      - uses: actions/checkout@v7
+      - run: brew install xcodegen && mkdir -p build && xcodegen
+      - name: Simulyatorda ochib ko'rish
+        run: |
+          xcodebuild -quiet -project DriftHorizon.xcodeproj -scheme DriftHorizon -configuration Release -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim CODE_SIGNING_ALLOWED=NO build
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print(next(d['udid'] for v in json.load(sys.stdin)['devices'].values() for d in v if d['name'].startswith('iPhone')))")
+          xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" build/sim/Build/Products/Release-iphonesimulator/DriftHorizon.app
+          xcrun simctl launch "$ID" uz.drifthorizon; sleep 40
+          xcrun simctl io "$ID" screenshot build/iphone.png
+          xcrun simctl spawn "$ID" launchctl list | grep uz.drifthorizon
+      - name: ipa yig'ish (imzosiz)
+        run: |
+          xcodebuild -quiet -project DriftHorizon.xcodeproj -scheme DriftHorizon -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build/dev CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+          mkdir -p build/Payload; cp -R build/dev/Build/Products/Release-iphoneos/DriftHorizon.app build/Payload/
+          test -f build/Payload/DriftHorizon.app/game/index.html
+          cd build && zip -qr driftHorizon.ipa Payload
+      - uses: actions/upload-artifact@v7
+        with: { name: iphone-rasm, path: ios/build/iphone.png }
+      - uses: actions/upload-artifact@v7
+        with: { name: driftHorizon.ipa, path: ios/build/driftHorizon.ipa, if-no-files-found: error, compression-level: 0 }
+
+  reliz:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [kompyuter, iphone]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/download-artifact@v8
+        with: { pattern: 'driftHorizon.*', merge-multiple: true, path: f }
+      - run: ls -la f && gh release create "$GITHUB_REF_NAME" f/driftHorizon.* --repo "$GITHUB_REPOSITORY" --title "DriftHorizon $GITHUB_REF_NAME" --draft
+        env: { GH_TOKEN: '${{ github.token }}' }

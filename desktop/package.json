@@ -1,0 +1,37 @@
+{
+  "name": "drifthorizon",
+  "productName": "DriftHorizon",
+  "desktopName": "drifthorizon.desktop",
+  "version": "2.1.0",
+  "description": "Brauzer uslubidagi 3D drift o'yini: yolg'iz yoki do'stlar bilan Wi-Fi'da",
+  "homepage": "https://github.com/xmamurowv/drifthorizon",
+  "author": "xmamurowv <370676436+xmamurowv@users.noreply.github.com>",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "icon": "electron icon.js",
+    "exe": "electron-builder --win --publish never",
+    "deb": "electron-builder --linux --publish never",
+    "dmg": "electron-builder --mac --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.3",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "uz.drifthorizon",
+    "artifactName": "driftHorizon.${ext}",
+    "electronLanguages": ["en-US", "en", "ru"],
+    "files": ["main.js", "icon.png", "admin.json"],
+    "extraResources": [
+      { "from": "..", "to": "srv", "filter": ["server.js", "accounts.js", "modes.js", "telemetry.js", "package.json", "game/**/*", "admin/**/*"] },
+      { "from": "../node_modules", "to": "srv/node_modules", "filter": ["**/*"] }
+    ],
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "icon.png" },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "shortcutName": "DriftHorizon" },
+    "linux": { "target": [{ "target": "deb", "arch": ["x64"] }], "icon": "icon.png", "category": "Game", "executableName": "drifthorizon", "syncDesktopName": true },
+    "mac": { "target": [{ "target": "dmg", "arch": ["universal"] }], "icon": "icon.png", "category": "public.app-category.racing-games", "identity": "-", "hardenedRuntime": false, "extendInfo": { "NSLocalNetworkUsageDescription": "Do'stlar bilan bitta Wi-Fi'da o'ynash uchun kerak." } },
+    "dmg": { "title": "DriftHorizon" }
+  }
+}

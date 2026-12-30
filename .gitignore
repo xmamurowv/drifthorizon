@@ -5,3 +5,10 @@ data/
 kalit/
 .env
 *.log
+dist/
+ios/build/
+ios/*.xcodeproj/
+*.ipa
+*.exe
+*.deb
+*.dmg

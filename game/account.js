@@ -42,7 +42,10 @@ window.sync = async function sync() {
 }
 // --- pochta ---
 const ml = document.createElement('div'); ml.id = 'ml'; ml.className = 'dlg'; ml.hidden = true; ml.innerHTML = '<div><h2>POCHTA</h2><div id="mll"></div><button class="go">YOPISH</button></div>'; document.body.appendChild(ml);
-ml.querySelector('.go').onclick = () => { ml.hidden = true; }; $('mb').onclick = () => { $('mb').blur(); ml.hidden = false; mailUI(); sync(); };
+ml.querySelector('.go').onclick = () => { ml.hidden = true; }; // ADMIN tugmasi faqat ilovalarda: panel ilovadagi (telefonda: ulangan kompyuterdagi) serverniki, parol so'raydi
+$('ad').hidden = !(APP || /Electron\//.test(navigator.userAgent)); $('hd').classList.toggle('adm', !$('ad').hidden);
+$('ad').onclick = () => { $('ad').blur(); const b = apiBase(); if (b == null) return pop('Admin panel kompyuterda ishlaydi. Avval Do’stlar bo’limida server manzilini yozing.', () => {}); window.open(b + '/admin/', 'admin'); };
+$('mb').onclick = () => { $('mb').blur(); ml.hidden = false; mailUI(); sync(); };
 addEventListener('keydown', e => { if (!un.hidden) { e.stopImmediatePropagation(); return; } if (!ml.hidden) { e.stopImmediatePropagation(); if (e.key == 'Escape') ml.hidden = true; } }, true);
 function mailUI() {
   $('mbn').hidden = !mails.length; $('mbn').textContent = mails.length; if (ml.hidden) return; const box = $('mll'); box.textContent = ''; if (!mails.length) { box.appendChild(el2('p', '', 'Yangi xat yo’q.')); return; }

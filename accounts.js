@@ -2,7 +2,7 @@
 const express = require('express'), fs = require('fs'), path = require('path'), C = require('crypto'), net = require('net'), os = require('os'), { SHOP, shopHas, shopBuy, lvlOf } = require('./game/shop');
 const nets = () => { try { return os.networkInterfaces(); } catch { return {}; } };
 const DIR = process.env.DH_DATA || path.join(__dirname, 'data'), UF = path.join(DIR, 'users.json'), AF = path.join(DIR, 'admin.json');
-const APK = 'https://appassets.androidplatform.net';
+const APPS = ['https://appassets.androidplatform.net', 'dh://appassets.androidplatform.net']; // Android va iPhone ilovalari
 const rid = (n = 16) => C.randomBytes(n).toString('hex'), sha = s => C.createHash('sha256').update(String(s)).digest('hex');
 fs.mkdirSync(DIR, { recursive: true, mode: 0o700 });
 const read = (f, d) => { let s; try { s = fs.readFileSync(f, 'utf8'); } catch (e) { if (e.code == 'ENOENT') return d; throw e; } return JSON.parse(s); };
@@ -24,7 +24,7 @@ const hash = (p, s) => C.scryptSync(p, s, 32).toString('hex'), PASS_E = 'Parol 4
 function routes(app, online) {
   const json = express.json({ limit: '32kb' });
   // --- o'yinchi ---
-  app.use('/api/u', (q, r, next) => { if (q.headers.origin == APK) { r.set({ 'Access-Control-Allow-Origin': APK, Vary: 'Origin', 'Access-Control-Allow-Headers': 'content-type', 'Access-Control-Allow-Private-Network': 'true' }); if (q.method == 'OPTIONS') return r.sendStatus(204); } r.set('Cache-Control', 'no-store'); next(); }, json);
+  app.use('/api/u', (q, r, next) => { if (APPS.includes(q.headers.origin)) { r.set({ 'Access-Control-Allow-Origin': q.headers.origin, Vary: 'Origin', 'Access-Control-Allow-Headers': 'content-type', 'Access-Control-Allow-Private-Network': 'true' }); if (q.method == 'OPTIONS') return r.sendStatus(204); } r.set('Cache-Control', 'no-store'); next(); }, json);
   app.get('/api/u/hello', (q, r) => r.json({ id: db.id }));
   app.post('/api/u/register', (q, r) => {
     const n = String(q.body.name || ''), k = n.toLowerCase(); if (!/^[A-Za-z0-9_]{3,14}$/.test(n)) return r.status(400).json({ e: 'Username 3–14 ta lotin harfi, raqam yoki _ bo’lsin' });
@@ -77,16 +77,17 @@ function routes(app, online) {
   // --- admin ---
   const A = express.Router(), ses = new Map(), mine = a => /^(::1|127\.\d+\.\d+\.\d+)$/.test(a) || Object.values(nets()).flat().some(n => n.address == a),
     local = q => mine(String(q.socket.remoteAddress || '').replace(/^::ffff:/, '')) && (h => h == 'localhost' || net.isIP(h) > 0 && mine(h))(String(q.headers.host || '').replace(/:\d+$/, '').replace(/[[\]]/g, '')); // shu kompyuterning o'zi: localhost yoki o'z Wi-Fi IP manzili
-  const adm = () => read(AF, null), sid = q => (/(?:^|; )dha=([a-f0-9]{48})/.exec(q.headers.cookie || '') || [])[1];
+  const FIX = process.env.DH_ADMIN ? JSON.parse(process.env.DH_ADMIN) : null; // ilovalarda parol doimiy (faqat xeshi)
+  const adm = () => FIX || read(AF, null), sid = q => (/(?:^|; )dha=([a-f0-9]{48})/.exec(q.headers.cookie || '') || [])[1];
   const okS = q => { const s = sid(q), e = s && ses.get(sha(s)); const a = e && adm(); return !!a && e.end > Date.now() && e.s === a.s; }, open = r => { const s = rid(24); ses.set(sha(s), { end: Date.now() + 12 * 3600000, s: adm().s }); // parol almashsa eski kirishlar bekor bo'ladi
     r.cookie('dha', s, { httpOnly: true, sameSite: 'strict', path: '/api/admin', maxAge: 12 * 3600000 }).json({ ok: 1 }); };
   A.use((q, r, next) => { r.set('Cache-Control', 'no-store'); const o = q.headers.origin; if (q.method != 'GET' && (!q.is('json') || o && o.replace(/^https?:\/\//, '') != q.headers.host)) return r.sendStatus(403); next(); }, json);
-  A.get('/state', (q, r) => r.json({ setup: !adm(), local: local(q), in: okS(q) }));
+  A.get('/state', (q, r) => r.json({ setup: !adm(), fixed: !!FIX, local: local(q), in: okS(q) }));
   A.post('/setup', (q, r) => { if (adm()) return r.status(409).json({ e: 'Parol allaqachon qo’yilgan' }); if (!local(q)) return r.status(403).json({ e: 'Parolni faqat server turgan qurilmada, localhost orqali qo’yish mumkin' }); const p = String(q.body.pass || ''); if (!passOk(p)) return r.status(400).json({ e: PASS_E }); setPass(p); open(r); });
   A.post('/login', (q, r) => { const a = adm(); if (!a) return r.status(409).json({ e: 'Avval parol qo’ying' }); if (over('a' + q.ip, 6, 300000)) return r.status(429).json({ e: 'Juda ko’p xato urinish. 5 daqiqa kuting' }); const h = Buffer.from(hash(String(q.body.pass || '').slice(0, 200), a.s)); if (!C.timingSafeEqual(h, Buffer.from(a.h))) return r.status(401).json({ e: 'Parol noto’g’ri' }); hits.delete('a' + q.ip); open(r); });
   A.use((q, r, next) => okS(q) ? next() : r.status(401).json({ e: 'Qayta kiring' }));
   A.post('/logout', (q, r) => { ses.delete(sha(sid(q))); r.json({ ok: 1 }); });
-  A.post('/pass', (q, r) => { const a = adm(), p = String(q.body.pass || ''); if (over('a' + q.ip, 6, 300000)) return r.status(429).json({ e: 'Juda ko’p xato urinish. 5 daqiqa kuting' }); if (!C.timingSafeEqual(Buffer.from(hash(String(q.body.old || '').slice(0, 200), a.s)), Buffer.from(a.h))) return r.status(400).json({ e: 'Hozirgi parol noto’g’ri' }); if (!passOk(p)) return r.status(400).json({ e: PASS_E }); hits.delete('a' + q.ip); setPass(p); open(r); });
+  A.post('/pass', (q, r) => { if (FIX) return r.status(403).json({ e: 'Bu ilovada admin parol doimiy, almashtirib bo’lmaydi' }); const a = adm(), p = String(q.body.pass || ''); if (over('a' + q.ip, 6, 300000)) return r.status(429).json({ e: 'Juda ko’p xato urinish. 5 daqiqa kuting' }); if (!C.timingSafeEqual(Buffer.from(hash(String(q.body.old || '').slice(0, 200), a.s)), Buffer.from(a.h))) return r.status(400).json({ e: 'Hozirgi parol noto’g’ri' }); if (!passOk(p)) return r.status(400).json({ e: PASS_E }); hits.delete('a' + q.ip); setPass(p); open(r); });
   A.get('/users', (q, r) => { const on = online(); r.json(db.users.map(u => ({ id: u.id, name: u.name, made: u.made, seen: u.seen, coins: u.coins, best: u.best, inf: u.inf, uncle: u.uncle, mail: u.mail.length, room: on.get(u.id) || '', on: on.has(u.id) || Date.now() - u.seen < 40000 }))); });
   const find = q => db.users.find(u => u.id === q.body.id);
   A.post('/flag', (q, r) => { const u = find(q), k = q.body.k; if (!u || !['inf', 'uncle'].includes(k)) return r.status(400).json({ e: 'Topilmadi' }); u[k] = !!q.body.v; dirty = true; flush(); r.json({ ok: 1 }); });
@@ -100,4 +101,4 @@ function routes(app, online) {
   app.use('/admin', (q, r, next) => { r.set({ 'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self'; form-action 'none'; frame-ancestors 'none'; base-uri 'none'", 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-cache' }); next(); }, express.static(path.join(__dirname, 'admin')));
   app.use('/api', (e, q, r, next) => r.status(400).json({ e: 'So’rov noto’g’ri' }));
 }
-module.exports = { routes, userOf, taken, id: () => db.id };
+module.exports = { routes, userOf, taken, flush, id: () => db.id };

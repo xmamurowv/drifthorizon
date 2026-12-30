@@ -97,7 +97,7 @@ function photoOn() { if (net) { closeSet(); return say('Foto rejim faqat yolg’
 function photoOff() { if (!ph1) return; mode = ph1.mode; ph1 = null; camA = null; bar2(); openSet(); }
 function photoSave() { // draw() dan keyin darhol chaqiriladi, chunki rasm faqat shu payt xotirada turadi
   shot = 0; stat('photo'); const nm1 = 'DriftHorizon-' + new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-') + '.jpg', done1 = ok => { const s = b2.querySelector('span'); if (s) s.textContent = ok ? 'Rasm saqlandi: ' + nm1 : 'Rasm saqlanmadi'; };
-  const d = rd.domElement.toDataURL('image/jpeg', .93); if (d.length < 1000) return done1(false); if (window.DHApp) return done1(DHApp.save(nm1, d.slice(d.indexOf(',') + 1)));
+  const d = rd.domElement.toDataURL('image/jpeg', .93); if (d.length < 1000) return done1(false); if (window.DHApp) return void Promise.resolve(DHApp.save(nm1, d.slice(d.indexOf(',') + 1))).then(done1, () => done1(false));
   const a = document.createElement('a'); a.href = d; a.download = nm1; a.click(); done1(true);
 }
 
