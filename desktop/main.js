@@ -16,7 +16,7 @@ function main() {
   app.on('window-all-closed', () => app.quit()); app.on('will-quit', () => { if (acc) acc.flush(); });
   const away = u => { if (/^https?:\/\//.test(u)) shell.openExternal(u); };
   app.whenReady().then(async () => {
-    Menu.setApplicationMenu(process.platform == 'darwin' ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]) : null);
+    Menu.setApplicationMenu(null);
     const dir = app.getPath('userData'); fs.mkdirSync(dir, { recursive: true });
     const port = await pickPort(path.join(dir, 'port.txt')); process.env.PORT = String(port); process.env.DH_ADMIN = fs.readFileSync(path.join(__dirname, 'admin.json'), 'utf8'); process.env.DH_DATA = process.env.DH_DATA || path.join(dir, 'data'); home = 'http://localhost:' + port;
     require(path.join(SRV, 'server.js')); acc = require(path.join(SRV, 'accounts.js'));

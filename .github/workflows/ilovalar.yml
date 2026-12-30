@@ -1,4 +1,4 @@
-name: Ilovalar (exe, deb, dmg, ipa)
+name: Ilovalar (exe, deb, ipa)
 on:
   workflow_dispatch:
 permissions:
@@ -14,7 +14,6 @@ jobs:
         include:
           - { fayl: exe, os: windows-latest }
           - { fayl: deb, os: ubuntu-latest }
-          - { fayl: dmg, os: macos-latest }
     name: driftHorizon.${{ matrix.fayl }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
@@ -35,7 +34,6 @@ jobs:
             exe) powershell -Command "Start-Process -Wait -FilePath desktop/dist/driftHorizon.exe -ArgumentList '/S'"
                  A=$(find "$(cygpath "$LOCALAPPDATA")/Programs" "/c/Program Files" -iname 'DriftHorizon.exe' 2>/dev/null | head -1); echo "$A"; "$A" > app.log 2>&1 & ;;
             deb) sudo apt-get update -q; sudo apt-get install -y -q xvfb ./desktop/dist/driftHorizon.deb; xvfb-run -a drifthorizon --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader > app.log 2>&1 & ;;
-            dmg) hdiutil attach -nobrowse -mountpoint /tmp/dh desktop/dist/driftHorizon.dmg; cp -R /tmp/dh/DriftHorizon.app /tmp/; codesign --verify --deep /tmp/DriftHorizon.app; /tmp/DriftHorizon.app/Contents/MacOS/DriftHorizon > app.log 2>&1 & ;;
           esac
           for i in $(seq 1 60); do curl -sf http://localhost:3000/api/u/hello && break; sleep 1; done; cat app.log
           for u in / /main.js /bomex.js /admin/; do curl -sf -o /dev/null -w "%{http_code} $u\n" http://localhost:3000$u; done
