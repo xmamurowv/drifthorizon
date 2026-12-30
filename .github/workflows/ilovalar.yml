@@ -1,8 +1,6 @@
 name: Ilovalar (exe, deb, dmg, ipa)
 on:
   workflow_dispatch:
-  push:
-    tags: ['v*']
 permissions:
   contents: read
 concurrency:
@@ -71,14 +69,3 @@ jobs:
         with: { name: iphone-rasm, path: ios/build/iphone.png }
       - uses: actions/upload-artifact@v7
         with: { name: driftHorizon.ipa, path: ios/build/driftHorizon.ipa, if-no-files-found: error, compression-level: 0 }
-
-  reliz:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [kompyuter, iphone]
-    runs-on: ubuntu-latest
-    permissions: { contents: write }
-    steps:
-      - uses: actions/download-artifact@v8
-        with: { pattern: 'driftHorizon.*', merge-multiple: true, path: f }
-      - run: ls -la f && gh release create "$GITHUB_REF_NAME" f/driftHorizon.* --repo "$GITHUB_REPOSITORY" --title "DriftHorizon $GITHUB_REF_NAME" --draft
-        env: { GH_TOKEN: '${{ github.token }}' }

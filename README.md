@@ -11,6 +11,10 @@
   <img src="https://img.shields.io/badge/Node.js-18%2B-2b1a4d" alt="Node.js 18+">
 </p>
 
+<p align="center">
+  <a href="https://github.com/xmamurowv/drifthorizon/releases/latest"><img src="https://img.shields.io/badge/Yuklab_olish-e5176c?style=for-the-badge&logo=github&logoColor=white" alt="Yuklab olish"></a>
+</p>
+
 ![O'yin jarayoni](docs/oyin.jpg)
 
 ## Nimalar bor
@@ -60,9 +64,10 @@ Boshqa port kerak bo'lsa: `PORT=8022 npm start`
 | `driftHorizon.exe` | Windows 10/11, 64-bit | `npm run exe` |
 | `driftHorizon.deb` | Debian, Ubuntu, 64-bit | `npm run deb` |
 | `driftHorizon.dmg` | macOS (Intel va Apple Silicon) | `npm run dmg` (Mac kerak) |
+| `driftHorizon.apk` | Android 8.1+ | `bash android/build.sh` |
 | `driftHorizon.ipa` | iPhone, iPad, iOS 15+ | `ios/` (Mac va Xcode kerak) |
 
-Kompyuter ilovasida server ichida keladi: do'stlar shu kompyuterga bitta Wi-Fi'da ulanadi. Buyruqlar `desktop/` papkasida, `npm ci` dan keyin ishlaydi. To'rttalasini GitHub Actions ham yig'adi: **Actions → Ilovalar → Run workflow**. `exe`, `dmg` va `ipa` sertifikat bilan imzolanmagan. Kompyuter ilovalarida admin parol doimiy, uning xeshi `desktop/admin.json` da.
+Kompyuter ilovasida server ichida keladi: do'stlar shu kompyuterga bitta Wi-Fi'da ulanadi. Buyruqlar `desktop/` papkasida, `npm ci` dan keyin ishlaydi. APK'dan boshqa hammasini GitHub Actions ham yig'adi: **Actions → Ilovalar → Run workflow**. `exe`, `dmg` va `ipa` sertifikat bilan imzolanmagan. Kompyuter ilovalarida admin parol doimiy, uning xeshi `desktop/admin.json` da.
 
 ## Boshqaruv
 
